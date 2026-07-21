@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lanework — The Agentic OS for Logistics</title>
+<style>
+:root{--bg:#1a1d1c;--fg:#f5f5f0;--surface:#212524;--surface2:#2a2e2c;--border:rgba(255,255,255,.08);--lime:#c8f034;--lime10:rgba(200,240,52,.1);--muted:#9ca3a0;--red:#ef4444;--radius:.75rem;font-family:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);min-height:100vh}
+::selection{background:var(--lime);color:var(--bg)}
+#app{display:flex;min-height:100vh}
+a{text-decoration:none}
+
+/* Auth */
+#auth-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;width:100%}
+.auth-card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:2rem;width:100%;max-width:400px}
+.auth-card h1{font-size:1.5rem;margin-bottom:.5rem}
+.auth-card p{color:var(--muted);font-size:.875rem;margin-bottom:1.5rem}
+
+/* Sidebar */
+aside{width:240px;border-right:1px solid var(--border);background:rgba(33,37,36,.5);display:flex;flex-direction:column}
+aside .brand{padding:1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:.6rem;font-weight:600;font-size:1rem}
+aside nav{flex:1;padding:.75rem;overflow-y:auto}
+aside nav a{display:flex;align-items:center;gap:.6rem;padding:.6rem .75rem;border-radius:.5rem;font-size:.875rem;color:var(--muted);transition:.15s;cursor:pointer}
+aside nav a:hover{color:var(--fg);background:var(--surface)}
+aside nav a.active{color:var(--lime);background:var(--lime10)}
+aside .user{padding:1rem;border-top:1px solid var(--border)}
+
+/* Main */
+main{flex:1;overflow-y:auto;padding:1.5rem}
+main h1{font-size:1.5rem;margin-bottom:.25rem}
+main .subtitle{color:var(--muted);font-size:.875rem;margin-bottom:1.5rem}
+
+/* Shared */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:1rem;overflow:hidden}
+.card-pad{padding:1.5rem}
+.inp{width:100%;padding:.6rem .875rem;border-radius:.5rem;background:var(--bg);border:1px solid var(--border);color:var(--fg);font-size:.875rem;transition:.15s;outline:none}
+.inp:focus{border-color:rgba(200,240,52,.4)}
+.inp::placeholder{color:var(--muted)}
+.btn{display:inline-flex;align-items:center;gap:.4rem;padding:.55rem 1.1rem;border-radius:.5rem;font-size:.875rem;font-weight:500;cursor:pointer;border:none;transition:.15s}
+.btn-primary{background:var(--lime);color:var(--bg)}
+.btn-primary:hover{filter:brightness(1.15)}
+.btn-secondary{background:var(--surface2);color:var(--fg);border:1px solid var(--border)}
+.btn-secondary:hover{background:var(--surface)}
+.btn-danger{color:var(--red)}
+.btn-sm{padding:.35rem .75rem;font-size:.8rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.badge{font-size:.75rem;padding:.15rem .55rem;border-radius:1rem;font-weight:500}
+.badge-green{background:var(--lime10);color:var(--lime)}
+.badge-yellow{background:rgba(250,204,21,.1);color:#facc15}
+.badge-red{background:rgba(239,68,68,.1);color:var(--red)}
+.badge-blue{background:rgba(96,165,250,.1);color:#60a5fa}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;padding:.6rem;font-size:.7rem;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border)}
+td{padding:.6rem;font-size:.875rem;border-bottom:1px solid var(--border)}
+tr:hover{background:rgba(255,255,255,.02)}
+.flex{display:flex}
+.gap2{gap:.5rem}
+.gap4{gap:1rem}
+.flex-wrap{flex-wrap:wrap}
+.items-center{align-items:center}
+.justify-between{justify-content:space-between}
+.mb4{margin-bottom:1rem}
+.mb6{margin-bottom:1.5rem}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:.75rem}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:.75rem}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem}
+.w-full{width:100%}
+.text-sm{font-size:.875rem}
+.text-xs{font-size:.75rem}
+.text-center{text-align:center}
+.muted{color:var(--muted)}
+.err{color:var(--red);font-size:.875rem;padding:.5rem;background:rgba(239,68,68,.1);border-radius:.5rem;margin-bottom:.75rem}
+.success{color:var(--lime);font-size:.875rem;padding:.5rem;background:var(--lime10);border-radius:.5rem;margin-bottom:.75rem}
+.pulse{animation:pulse 2s infinite}@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.hidden{display:none!important}
+.mt2{margin-top:.5rem}
+.mt4{margin-top:1rem}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:1rem;padding:1rem}
+.stat-label{color:var(--muted);font-size:.7rem;text-transform:uppercase;letter-spacing:.05em}
+.stat-value{font-size:2rem;font-weight:700;margin-top:.25rem}
+@media(max-width:768px){aside{display:none}#app{flex-direction:column}.grid2,.grid3,.grid4{grid-template-columns:1fr}}
+.loader{text-align:center;padding:3rem;color:var(--muted)}
+.loader .dot{animation:pulse 1.5s infinite;font-size:1.5rem}
+section{margin-bottom:1.5rem}
+.form-group{margin-bottom:1rem}
+.form-group label{display:block;font-size:.75rem;color:var(--muted);margin-bottom:.3rem}
+.form-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:.75rem}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:100}
+.modal{background:var(--bg);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;width:100%;max-width:600px;max-height:90vh;overflow-y:auto}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ============================================================
+// Lanework WebApp — Single Page Application
+// ============================================================
+
+const API = '/api';
+let TOKEN = localStorage.getItem('lw_token');
+let USER = null;
+let currentPage = 'dashboard';
+
+// Utilities
+function $(sel){return document.querySelector(sel)}
+function $$(sel){return document.querySelectorAll(sel)}
+function h(tag,props,...children){
+  const el=document.createElement(tag);
+  if(props)Object.entries(props).forEach(([k,v])=>{
+    if(k==='className')el.className=v;
+    else if(k.startsWith('on'))el.addEventListener(k.slice(2).toLowerCase(),v);
+    else el.setAttribute(k,v);
+  });
+  children.forEach(c=>{if(typeof c==='string')el.appendChild(document.createTextNode(c));else if(c)el.appendChild(c)});
+  return el;
+}
+async function fetchAPI(url,opts={}){
+  const headers={...opts.headers,'Content-Type':'application/json'};
+  if(TOKEN)headers['Authorization']='Bearer '+TOKEN;
+  const res=await fetch(API+url,{...opts,headers});
+  const data=await res.json();
+  if(!res.ok)throw new Error(data.error||'Request failed');
+  return data;
+}
+
+// ======================== AUTH ========================
+function showAuth(){
+  $('#app').innerHTML='';
+  const screen=h('div',{id:'auth-screen'});
+  const card=h('div',{className:'auth-card'});
+  card.innerHTML=`
+    <div style="text-align:center;margin-bottom:1.5rem">
+      <div style="width:40px;height:40px;background:var(--lime);border-radius:10px;margin:0 auto 0.75rem"></div>
+      <h1>Lanework</h1>
+      <p>Agentic OS for Logistics</p>
+    </div>
+    <form id="login-form">
+      <div class="form-group"><label>Email</label><input class="inp" type="email" id="login-email" placeholder="you@company.com" required></div>
+      <div class="form-group"><label>Password</label><input class="inp" type="password" id="login-pass" placeholder="••••••" required></div>
+      <div id="login-err"></div>
+      <button class="btn btn-primary w-full" type="submit">Sign In</button>
+    </form>
+    <p style="text-align:center;margin-top:1rem;font-size:.85rem;color:var(--muted)">
+      Don't have an account? <a href="#" id="show-register" style="color:var(--lime)">Register</a>
+    </p>
+    <form id="register-form" class="hidden">
+      <div class="form-group"><label>Name</label><input class="inp" type="text" id="reg-name" placeholder="Your Name" required></div>
+      <div class="form-group"><label>Company</label><input class="inp" type="text" id="reg-company" placeholder="Company Name" required></div>
+      <div class="form-group"><label>Email</label><input class="inp" type="email" id="reg-email" placeholder="you@company.com" required></div>
+      <div class="form-group"><label>Password</label><input class="inp" type="password" id="reg-pass" placeholder="Min 8 chars" required minlength="8"></div>
+      <div id="reg-err"></div>
+      <button class="btn btn-primary w-full" type="submit">Create Account</button>
+      <p style="text-align:center;margin-top:1rem;font-size:.85rem;color:var(--muted)">
+        Already have one? <a href="#" id="show-login" style="color:var(--lime)">Sign In</a>
+      </p>
+    </form>
+  `;
+  screen.appendChild(card);
+  $('#app').appendChild(screen);
+
+  $('#login-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    try{
+      const data=await fetch('/api/auth/login',{method:'POST',body:JSON.stringify({email:$('#login-email').value,password:$('#login-pass').value}),headers:{'Content-Type':'application/json'}}).then(r=>r.json());
+      if(!data.token)throw new Error(data.error);
+      TOKEN=data.token;USER=data.user;localStorage.setItem('lw_token',TOKEN);
+      showApp();
+    }catch(err){$('#login-err').innerHTML='<div class="err">'+err.message+'</div>'}
+  });
+  $('#show-register').addEventListener('click',e=>{e.preventDefault();$('#login-form').classList.add('hidden');$('#register-form').classList.remove('hidden')});
+  $('#show-login').addEventListener('click',e=>{e.preventDefault();$('#register-form').classList.add('hidden');$('#login-form').classList.remove('hidden')});
+  $('#register-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    try{
+      const data=await fetch('/api/auth/register',{method:'POST',body:JSON.stringify({name:$('#reg-name').value,email:$('#reg-email').value,password:$('#reg-pass').value,companyName:$('#reg-company').value}),headers:{'Content-Type':'application/json'}}).then(r=>r.json());
+      if(!data.token)throw new Error(data.error);
+      TOKEN=data.token;USER=data.user;localStorage.setItem('lw_token',TOKEN);
+      showApp();
+    }catch(err){$('#reg-err').innerHTML='<div class="err">'+err.message+'</div>'}
+  });
+}
+
+// ======================== APP SHELL ========================
+function showApp(){
+  $('#app').innerHTML='';
+  const aside=h('aside');
+  aside.innerHTML=`<div class="brand">⬡ Lanework</div>`;
+  const nav=h('nav');
+  const items=[
+    {id:'dashboard',label:'Dashboard',ico:'⊡'},
+    {id:'shipments',label:'Shipments',ico:'◆'},
+    {id:'inventory',label:'Inventory',ico:'⊞'},
+    {id:'routes',label:'Routes',ico:'⇗'},
+    {id:'fleet',label:'Fleet & Drivers',ico:'△'},
+    {id:'customers',label:'Customers',ico:'●'},
+    {id:'orders',label:'Orders',ico:'◈'},
+    {id:'chat',label:'AI Copilot',ico:'💬'},
+    {id:'integrations',label:'Integrations',ico:'⚡'},
+    {id:'settings',label:'Settings',ico:'⚙'},
+  ];
+  items.forEach(item=>{
+    const a=h('a',{className:currentPage===item.id?'active':''},item.ico+' '+item.label);
+    a.addEventListener('click',()=>{currentPage=item.id;showApp()});
+    nav.appendChild(a);
+  });
+  aside.appendChild(nav);
+  aside.innerHTML+=`<div class="user"><div style="font-size:.85rem;font-weight:500">${USER?.name||'User'}</div><div style="font-size:.75rem;color:var(--muted)">${USER?.email||''}</div><button class="btn btn-sm btn-secondary mt2" id="logout-btn">Sign Out</button></div>`;
+
+  const main=h('main');
+  window._main=main; // for pages to render into
+
+  $('#app').appendChild(aside);
+  $('#app').appendChild(main);
+
+  setTimeout(()=>{document.getElementById('logout-btn')?.addEventListener('click',()=>{TOKEN=null;USER=null;localStorage.removeItem('lw_token');showAuth()})},0);
+  renderPage();
+}
+
+function renderPage(){
+  const main=window._main;
+  if(!main) return;
+  main.innerHTML='';
+  const pages={dashboard,dashboard:renderDashboard,shipments:renderShipments,inventory:renderInventory,routes:renderRoutes,fleet:renderFleet,customers:renderCustomers,orders:renderOrders,chat:renderChat,integrations:renderIntegrations,settings:renderSettings};
+  const fn=pages[currentPage];
+  if(fn)fn(main);
+  else main.innerHTML='<div class="loader"><div class="dot">●</div><p>Loading...</p></div>';
+}
+
+// ======================== PAGE: DASHBOARD ========================
+function renderDashboard(main){
+  main.innerHTML=`<h1>Dashboard</h1><p class="subtitle">Real-time overview of your logistics operation</p><div id="dash-stats" class="grid4"><div class="loader"><div class="dot">●</div></div></div><div class="card card-pad mt4"><h2 style="font-size:1.1rem;margin-bottom:.75rem">Recent Agent Activity</h2><div id="dash-activity"></div></div>`;
+  loadDashboard();
+}
+async function loadDashboard(){
+  try{
+    const [stats,activities]=await Promise.all([fetchAPI('/dashboard/stats'),fetchAPI('/dashboard/recent-activity')]);
+    const s=stats.stats;
+    $('#dash-stats').innerHTML='';
+    const cards=[
+      ['Active Shipments',s.shipments?.byStatus?.in_transit||0,'blue'],
+      ['Delayed',s.shipments?.byStatus?.delayed||0,'red'],
+      ['Low Stock',s.inventory?.lowStock||0,'yellow'],
+      ['Active Routes',s.routes?.byStatus?.in_progress||0,'green'],
+      ['Drivers',s.drivers?.active||0,'purple'],
+      ['Vehicles',s.vehicles?.active||0,'cyan'],
+      ['AI Tasks (7d)',Object.values(s.agentTasks?.byStatus||{}).reduce((a,b)=>a+b,0)||0,'lime'],
+      ['Pending Approvals',s.agentTasks?.byStatus?.pending_approval||0,'orange'],
+    ];
+    cards.forEach(([label,value,color])=>{
+      $('#dash-stats').appendChild(h('div',{className:'stat'},h('div',{className:'stat-label'},label),h('div',{className:'stat-value',style:`color:var(--${color=='lime'?'lime':color=='red'?'red':color=='yellow'?'yellow':'fg'})`},String(value))));
+    });
+    const actDiv=$('#dash-activity');
+    if(!activities.activities||activities.activities.length===0)actDiv.innerHTML='<p class="muted">No recent activity. Create a shipment or add inventory to get started.</p>';
+    else activities.activities.forEach(a=>{
+      actDiv.appendChild(h('div',{style:'padding:.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between'},
+        h('div',{},h('div',{className:'text-sm'},a.action_type?.replace(/_/g,' ')),h('div',{className:'text-xs muted mt2'},(a.reasoning_trace||'').substring(0,100))),
+        h('span',{className:'text-xs muted'},timeAgo(a.created_at))
+      ));
+    });
+  }catch(err){$('#dash-stats').innerHTML='<div class="err">'+err.message+'</div>'}
+}
+
+// ======================== PAGE RENDERERS ========================
+function renderShipments(main){
+  main.innerHTML=`<div class="flex items-center justify-between mb4"><div><h1>Shipments</h1><p class="subtitle">Track and manage all shipments</p></div><div class="flex gap2"><button class="btn btn-secondary btn-sm" onclick="showImport('shipments')" id="btn-import">📂 Import CSV</button><button class="btn btn-primary btn-sm" id="btn-new-shipment">+ New</button></div></div>
+    <div class="flex gap4 flex-wrap mb4"><input class="inp" placeholder="Search..." id="ship-search" style="max-width:280px"><select class="inp" id="ship-status" style="max-width:180px"><option value="">All Status</option><option value="pending">Pending</option><option value="in_transit">In Transit</option><option value="delivered">Delivered</option><option value="delayed">Delayed</option></select></div>
+    <div id="ship-modal"></div>
+    <div class="card"><table><thead><tr><th>Tracking #</th><th>Carrier</th><th>Customer</th><th>Status</th><th>ETA</th><th></th></tr></thead><tbody id="ship-tbody"><tr><td colspan="6" class="loader"><div class="dot">●</div></td></tr></tbody></table></div>`;
+  loadShipments();
+  setTimeout(()=>{
+    document.getElementById('btn-new-shipment').addEventListener('click',()=>showShipmentForm());
+    document.getElementById('ship-search').addEventListener('input',loadShipments);
+    document.getElementById('ship-status').addEventListener('change',loadShipments);
+  },0);
+}
+async function loadShipments(){
+  const search=document.getElementById('ship-search')?.value||'';
+  const status=document.getElementById('ship-status')?.value||'';
+  const params=new URLSearchParams();
+  if(status)params.set('status',status);
+  if(search)params.set('search',search);
+  try{
+    const data=await fetchAPI('/shipments?'+params);
+    const tbody=document.getElementById('ship-tbody');
+    if(!tbody)return;
+    if(!data.shipments.length){tbody.innerHTML='<tr><td colspan="6" class="text-center muted" style="padding:3rem">No shipments. Create one or import from CSV.</td></tr>';return}
+    tbody.innerHTML=data.shipments.map(s=>`<tr><td class="text-sm" style="font-family:monospace">${s.tracking_number||'—'}</td><td class="text-sm">${s.carrier||'—'}</td><td class="text-sm">${s.customer_name||'—'}</td><td>${statusBadge(s.status)}</td><td class="text-sm muted">${s.estimated_delivery?new Date(s.estimated_delivery).toLocaleDateString():'—'}</td><td><button class="btn btn-sm btn-secondary" onclick="editShipment('${s.id}')">Edit</button></td></tr>`).join('');
+  }catch(err){const t=document.getElementById('ship-tbody');if(t)t.innerHTML='<tr><td colspan="6" class="err">'+err.message+'</td></tr>'}
+}
+window.editShipment=function(id){
+  fetchAPI('/shipments/'+id).then(d=>showShipmentForm(d.shipment)).catch(e=>alert(e.message));
+}
+function showShipmentForm(existing){
+  const m=document.getElementById('ship-modal');
+  const s=existing||{};
+  m.innerHTML=`<div class="modal-overlay"><div class="modal"><h2 class="mb4">${existing?'Edit':'New'} Shipment</h2>
+    <form id="ship-form"><div class="form-row">
+    <div class="form-group"><label>Tracking #</label><input class="inp" name="trackingNumber" value="${s.tracking_number||''}" required></div>
+    <div class="form-group"><label>Carrier</label><input class="inp" name="carrier" value="${s.carrier||''}"></div>
+    <div class="form-group"><label>Customer</label><input class="inp" name="customerName" value="${s.customer_name||''}"></div>
+    <div class="form-group"><label>Phone</label><input class="inp" name="customerPhone" value="${s.customer_phone||''}"></div>
+    <div class="form-group"><label>Status</label><select class="inp" name="status">${['pending','in_transit','delivered','delayed'].map(v=>`<option value="${v}" ${s.status===v?'selected':''}>${v.replace('_',' ')}</option>`).join('')}</select></div>
+    <div class="form-group"><label>ETA</label><input class="inp" type="datetime-local" name="estimatedDelivery" value="${s.estimated_delivery?new Date(s.estimated_delivery).toISOString().slice(0,16):''}"></div>
+    <div class="form-group"><label>Weight (kg)</label><input class="inp" type="number" name="weightKg" value="${s.weight_kg||''}"></div>
+    <div class="form-group"><label>Packages</label><input class="inp" type="number" name="packageCount" value="${s.package_count||1}"></div>
+    </div><div class="flex gap2 mt4"><button class="btn btn-primary" type="submit">${existing?'Update':'Create'}</button><button class="btn btn-secondary" type="button" onclick="document.getElementById('ship-modal').innerHTML=''">Cancel</button></div></form></div></div>`;
+  document.getElementById('ship-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fd=new FormData(e.target);
+    const body=Object.fromEntries(fd);
+    body.weightKg=parseFloat(body.weightKg)||0;
+    body.packageCount=parseInt(body.packageCount)||1;
+    try{
+      await fetchAPI(existing?'/shipments/'+existing.id:'/shipments',{method:existing?'PUT':'POST',body:JSON.stringify(body)});
+      m.innerHTML='';loadShipments();
+    }catch(err){alert(err.message)}
+  });
+}
+
+// ======================== INVENTORY ========================
+function renderInventory(main){
+  main.innerHTML=`<div class="flex items-center justify-between mb4"><div><h1>Inventory</h1><p class="subtitle">Manage stock across warehouses</p></div><div class="flex gap2"><button class="btn btn-secondary btn-sm" onclick="showImport('inventory')">📂 Import CSV</button><button class="btn btn-primary btn-sm" id="btn-new-item">+ Add Item</button></div></div>
+    <div class="flex gap4 flex-wrap mb4"><input class="inp" placeholder="Search SKU or name..." id="inv-search" style="max-width:280px"></div>
+    <div id="inv-modal"></div><div class="card"><table><thead><tr><th>SKU</th><th>Name</th><th>Category</th><th>Location</th><th>Qty</th><th>Status</th><th></th></tr></thead><tbody id="inv-tbody"><tr><td colspan="7" class="loader"><div class="dot">●</div></td></tr></tbody></table></div>`;
+  loadInventory();
+  setTimeout(()=>{
+    document.getElementById('btn-new-item').addEventListener('click',()=>showInvForm());
+    document.getElementById('inv-search').addEventListener('input',loadInventory);
+  },0);
+}
+async function loadInventory(){
+  const search=document.getElementById('inv-search')?.value||'';
+  try{
+    const data=await fetchAPI('/inventory?search='+search);
+    const tbody=document.getElementById('inv-tbody');
+    if(!tbody)return;
+    if(!data.items.length){tbody.innerHTML='<tr><td colspan="7" class="text-center muted" style="padding:3rem">No inventory items.</td></tr>';return}
+    tbody.innerHTML=data.items.map(i=>`<tr><td class="text-sm" style="font-family:monospace">${i.sku}</td><td class="text-sm">${i.name||'—'}</td><td class="text-sm">${i.category||'—'}</td><td class="text-sm">${i.location||'—'}</td><td class="text-sm" style="color:${i.low_stock_alert?'var(--yellow)':''}">${i.quantity_on_hand}</td><td>${i.low_stock_alert?'<span class="badge badge-yellow">Low Stock</span>':'<span class="badge badge-green">In Stock</span>'}</td><td><button class="btn btn-sm btn-secondary" onclick="adjustInventory('${i.id}')">Adjust</button></td></tr>`).join('');
+  }catch(err){const t=document.getElementById('inv-tbody');if(t)t.innerHTML='<tr><td colspan="7" class="err">'+err.message+'</td></tr>'}
+}
+window.adjustInventory=function(id){
+  const qty=prompt('Enter adjustment quantity (+add, -remove):');
+  if(!qty)return;
+  fetchAPI('/inventory/'+id+'/adjust',{method:'POST',body:JSON.stringify({quantity:parseInt(qty),adjustmentType:'manual'})}).then(()=>loadInventory()).catch(e=>alert(e.message));
+}
+function showInvForm(){
+  const m=document.getElementById('inv-modal');
+  m.innerHTML=`<div class="modal-overlay"><div class="modal"><h2 class="mb4">Add Inventory Item</h2>
+    <form id="inv-form"><div class="form-row">
+    <div class="form-group"><label>SKU *</label><input class="inp" name="sku" required></div>
+    <div class="form-group"><label>Name</label><input class="inp" name="name"></div>
+    <div class="form-group"><label>Category</label><input class="inp" name="category"></div>
+    <div class="form-group"><label>Location</label><input class="inp" name="location"></div>
+    <div class="form-group"><label>Quantity</label><input class="inp" type="number" name="quantityOnHand" value="0"></div>
+    <div class="form-group"><label>Reorder Point</label><input class="inp" type="number" name="reorderPoint" value="0"></div>
+    <div class="form-group"><label>Unit Cost</label><input class="inp" type="number" name="unitCost" value="0"></div>
+    </div><div class="flex gap2 mt4"><button class="btn btn-primary" type="submit">Add Item</button><button class="btn btn-secondary" type="button" onclick="document.getElementById('inv-modal').innerHTML=''">Cancel</button></div></form></div></div>`;
+  document.getElementById('inv-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fd=new FormData(e.target);
+    const body=Object.fromEntries(fd);
+    body.quantityOnHand=parseInt(body.quantityOnHand)||0;
+    body.reorderPoint=parseInt(body.reorderPoint)||0;
+    body.unitCost=parseFloat(body.unitCost)||0;
+    try{await fetchAPI('/inventory',{method:'POST',body:JSON.stringify(body)});m.innerHTML='';loadInventory()}catch(err){alert(err.message)}
+  });
+}
+
+// ======================== ROUTES ========================
+function renderRoutes(main){
+  main.innerHTML=`<div class="flex items-center justify-between mb4"><div><h1>Routes</h1><p class="subtitle">Optimize delivery routes</p></div><button class="btn btn-primary btn-sm" id="btn-new-route">+ New Route</button></div><div id="route-modal"></div><div id="route-cards" class="grid3"><div class="loader"><div class="dot">●</div></div></div>`;
+  loadRoutes();
+  setTimeout(()=>document.getElementById('btn-new-route').addEventListener('click',()=>showRouteForm()),0);
+}
+async function loadRoutes(){
+  try{
+    const data=await fetchAPI('/routes');
+    const div=document.getElementById('route-cards');
+    if(!data.routes.length){div.innerHTML='<p class="muted text-center" style="padding:3rem;grid-column:1/-1">No routes created.</p>';return}
+    div.innerHTML=data.routes.map(r=>`<div class="card card-pad"><div class="flex items-center justify-between mb4"><h3 style="font-weight:600">${r.name||'Untitled'}</h3>${statusBadge(r.status)}</div><div class="flex justify-between text-sm mb2"><span class="muted">Driver</span><span>${r.driver_name||'—'}</span></div><div class="flex justify-between text-sm mb2"><span class="muted">Vehicle</span><span>${r.vehicle_name||'—'}</span></div><div class="flex justify-between text-sm mb4"><span class="muted">Stops</span><span>${r.total_stops||0}</span></div><button class="btn btn-secondary btn-sm w-full" onclick="optimizeRoute('${r.id}')">Optimize</button></div>`).join('');
+  }catch(err){document.getElementById('route-cards').innerHTML='<div class="err">'+err.message+'</div>'}
+}
+window.optimizeRoute=function(id){fetchAPI('/routes/'+id+'/optimize',{method:'PUT'}).then(()=>loadRoutes()).catch(e=>alert(e.message))}
+function showRouteForm(){
+  const m=document.getElementById('route-modal');
+  m.innerHTML=`<div class="modal-overlay"><div class="modal"><h2 class="mb4">New Route</h2>
+    <form id="route-form"><div class="form-row">
+    <div class="form-group"><label>Name *</label><input class="inp" name="name" required></div>
+    <div class="form-group"><label>Date</label><input class="inp" type="date" name="date"></div>
+    <div class="form-group"><label>Driver</label><input class="inp" name="driverName"></div>
+    <div class="form-group"><label>Vehicle</label><input class="inp" name="vehicleName"></div>
+    <div class="form-group" style="grid-column:1/-1"><label>Stops (JSON)</label><textarea class="inp" name="stops" rows="3" placeholder='[{"location":{"lat":12.97,"lng":77.59,"address":"MG Road"},"type":"delivery"}]'></textarea></div>
+    </div><div class="flex gap2 mt4"><button class="btn btn-primary" type="submit">Create</button><button class="btn btn-secondary" type="button" onclick="document.getElementById('route-modal').innerHTML=''">Cancel</button></div></form></div></div>`;
+  document.getElementById('route-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fd=new FormData(e.target);
+    let stops=[];
+    try{stops=JSON.parse(fd.get('stops')||'[]')}catch{stops=[]}
+    const body={name:fd.get('name'),date:fd.get('date'),driverName:fd.get('driverName'),vehicleName:fd.get('vehicleName'),stops};
+    try{await fetchAPI('/routes',{method:'POST',body:JSON.stringify(body)});m.innerHTML='';loadRoutes()}catch(err){alert(err.message)}
+  });
+}
+
+// ======================== FLEET ========================
+function renderFleet(main){
+  main.innerHTML=`<div class="flex items-center justify-between mb4"><div><h1>Fleet & Drivers</h1><p class="subtitle">Manage drivers and vehicles</p></div><button class="btn btn-primary btn-sm" id="btn-new-driver">+ New Driver</button></div>
+    <div id="fleet-modal"></div>
+    <h2 class="mb4">Drivers</h2><div class="card mb6"><table><thead><tr><th>Name</th><th>License</th><th>Phone</th><th>Status</th></tr></thead><tbody id="driver-tbody"><tr><td colspan="4" class="loader"><div class="dot">●</div></td></tr></tbody></table></div>
+    <div class="flex items-center justify-between mb4"><h2>Vehicles</h2><button class="btn btn-primary btn-sm" id="btn-new-vehicle">+ New Vehicle</button></div>
+    <div class="card"><table><thead><tr><th>Name</th><th>Plate</th><th>Type</th><th>Status</th></tr></thead><tbody id="vehicle-tbody"><tr><td colspan="4" class="loader"><div class="dot">●</div></td></tr></tbody></table></div>`;
+  loadFleet();
+  setTimeout(()=>{
+    document.getElementById('btn-new-driver').addEventListener('click',()=>showFleetForm('driver'));
+    document.getElementById('btn-new-vehicle').addEventListener('click',()=>showFleetForm('vehicle'));
+  },0);
+}
+async function loadFleet(){
+  try{
+    const [dr,ve]=await Promise.all([fetchAPI('/fleet/drivers'),fetchAPI('/fleet/vehicles')]);
+    const dt=document.getElementById('driver-tbody');
+    if(dt)dt.innerHTML=dr.drivers.length?dr.drivers.map(d=>`<tr><td class="text-sm">${d.name}</td><td class="text-sm" style="font-family:monospace">${d.license_number||'—'}</td><td class="text-sm">${d.phone||'—'}</td><td>${statusBadge(d.status)}</td></tr>`).join(''):'<tr><td colspan="4" class="text-center muted" style="padding:2rem">No drivers</td></tr>';
+    const vt=document.getElementById('vehicle-tbody');
+    if(vt)vt.innerHTML=ve.vehicles.length?ve.vehicles.map(v=>`<tr><td class="text-sm">${v.name}</td><td class="text-sm" style="font-family:monospace">${v.license_plate||'—'}</td><td class="text-sm" style="text-transform:capitalize">${v.vehicle_type?.replace(/_/g,' ')||'—'}</td><td>${statusBadge(v.status)}</td></tr>`).join(''):'<tr><td colspan="4" class="text-center muted" style="padding:2rem">No vehicles</td></tr>';
+  }catch(err){}
+}
+function showFleetForm(type){
+  const m=document.getElementById('fleet-modal');
+  const fields=type==='driver'?
+    '<div class="form-group"><label>Name *</label><input class="inp" name="name" required></div><div class="form-group"><label>License #</label><input class="inp" name="licenseNumber"></div><div class="form-group"><label>Phone</label><input class="inp" name="phone"></div><div class="form-group"><label>Email</label><input class="inp" name="email"></div>'
+    :'<div class="form-group"><label>Name *</label><input class="inp" name="name" required></div><div class="form-group"><label>License Plate</label><input class="inp" name="licensePlate"></div><div class="form-group"><label>VIN</label><input class="inp" name="vin"></div><div class="form-group"><label>Type</label><select class="inp" name="vehicleType"><option value="truck">Truck</option><option value="van">Van</option><option value="box_truck">Box Truck</option><option value="semi">Semi</option></select></div><div class="form-group"><label>Capacity (kg)</label><input class="inp" type="number" name="capacityWeightKg"></div>';
+  m.innerHTML=`<div class="modal-overlay"><div class="modal"><h2 class="mb4">New ${type==='driver'?'Driver':'Vehicle'}</h2><form id="fleet-form"><div class="form-row">${fields}</div><div class="flex gap2 mt4"><button class="btn btn-primary" type="submit">Add</button><button class="btn btn-secondary" type="button" onclick="document.getElementById('fleet-modal').innerHTML=''">Cancel</button></div></form></div></div>`;
+  document.getElementById('fleet-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fd=new FormData(e.target);
+    const body=Object.fromEntries(fd);
+    if(type==='vehicle'){body.capacityWeightKg=parseFloat(body.capacityWeightKg)||0}
+    try{await fetchAPI('/fleet/'+(type==='driver'?'drivers':'vehicles'),{method:'POST',body:JSON.stringify(body)});m.innerHTML='';loadFleet()}catch(err){alert(err.message)}
+  });
+}
+
+// ======================== CUSTOMERS ========================
+function renderCustomers(main){
+  main.innerHTML=`<div class="flex items-center justify-between mb4"><div><h1>Customers</h1><p class="subtitle">Manage customer profiles</p></div><button class="btn btn-primary btn-sm" id="btn-new-customer">+ Add Customer</button></div><div id="cust-modal"></div>
+    <input class="inp mb4" placeholder="Search customers..." id="cust-search" style="max-width:280px">
+    <div class="card"><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>WhatsApp</th><th>Status</th></tr></thead><tbody id="cust-tbody"><tr><td colspan="5" class="loader"><div class="dot">●</div></td></tr></tbody></table></div>`;
+  loadCustomers();
+  setTimeout(()=>{document.getElementById('btn-new-customer').addEventListener('click',()=>showCustForm());document.getElementById('cust-search').addEventListener('input',loadCustomers)},0);
+}
+async function loadCustomers(){
+  const s=document.getElementById('cust-search')?.value||'';
+  try{
+    const d=await fetchAPI('/customers?search='+s);
+    const t=document.getElementById('cust-tbody');
+    if(!t)return;
+    t.innerHTML=d.customers.length?d.customers.map(c=>`<tr><td class="text-sm">${c.name}</td><td class="text-sm">${c.email||'—'}</td><td class="text-sm">${c.phone||'—'}</td><td class="text-sm">${c.whatsapp_phone||'—'}</td><td>${statusBadge(c.status)}</td></tr>`).join(''):'<tr><td colspan="5" class="text-center muted" style="padding:2rem">No customers</td></tr>';
+  }catch(err){}
+}
+function showCustForm(){
+  const m=document.getElementById('cust-modal');
+  m.innerHTML=`<div class="modal-overlay"><div class="modal"><h2 class="mb4">New Customer</h2><form id="cust-form"><div class="form-row">
+    <div class="form-group"><label>Name *</label><input class="inp" name="name" required></div>
+    <div class="form-group"><label>Email</label><input class="inp" type="email" name="email"></div>
+    <div class="form-group"><label>Phone</label><input class="inp" name="phone"></div>
+    <div class="form-group"><label>WhatsApp</label><input class="inp" name="whatsappPhone"></div>
+    </div><div class="flex gap2 mt4"><button class="btn btn-primary" type="submit">Add</button><button class="btn btn-secondary" type="button" onclick="document.getElementById('cust-modal').innerHTML=''">Cancel</button></div></form></div></div>`;
+  document.getElementById('cust-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const fd=new FormData(e.target);
+    try{await fetchAPI('/customers',{method:'POST',body:JSON.stringify(Object.fromEntries(fd))});m.innerHTML='';loadCustomers()}catch(err){alert(err.message)}
+  });
+}
+
+// ======================== INTEGRATIONS ========================
+function renderIntegrations(main){
+  main.innerHTML=`<h1>Integrations</h1><p class="subtitle">Connect Lanework to your existing tools</p><section id="int-cards" class="grid2">${[
+    {t:'CSV / Excel Import',d:'Bulk import shipments, inventory, customers from spreadsheets',ico:'📂',act:'import'},
+    {t:'WhatsApp Business API',d:'Send notifications, driver check-ins, order updates via WhatsApp',ico:'💬',act:'whatsapp'},
+    {t:'Google Sheets Sync',d:'Live-sync data with Google Sheets for real-time tracking',ico:'📊',act:'sheets'},
+    {t:'Webhook Connector',d:'Configurable inbound/outbound webhooks for any TMS/WMS/ERP',ico:'🔗',act:'webhook'},
+  ].map(i=>`<div class="card card-pad" style="cursor:pointer" onclick="addIntegration('${i.act}')"><div style="font-size:1.5rem;margin-bottom:.5rem">${i.ico}</div><h3 style="font-weight:600;margin-bottom:.25rem">${i.t}</h3><p class="text-sm muted">${i.d}</p></div>`).join('')}</section>`;
+}
+window.addIntegration=function(type){
+  const names={import:'CSV Import',whatsapp:'WhatsApp API',sheets:'Google Sheets',webhook:'Webhook'};
+  fetchAPI('/integrations',{method:'POST',body:JSON.stringify({integrationType:type,name:names[type]||type,config:{}})}).then(()=>alert('Integration connected!')).catch(e=>alert(e.message));
+}
+window.showImport=function(type){
+  const input=document.createElement('input');
+  input.type='file';input.accept='.csv,.xlsx,.xls';
+  input.addEventListener('change',async()=>{
+    if(!input.files[0])return;
+    const fd=new FormData();fd.append('file',input.files[0]);
+    try{
+      const res=await fetch(API+'/import/'+type,{method:'POST',headers:{'Authorization':'Bearer '+TOKEN},body:fd});
+      const data=await res.json();
+      alert(data.message||'Import complete!');
+      if(type==='shipments')loadShipments();else loadInventory();
+    }catch(err){alert('Import failed: '+err.message)}
+  });
+  input.click();
+}
+
+// ======================== AI CHAT ========================
+function renderChat(main){
+  main.innerHTML=`<div style="display:flex;gap:1rem;height:calc(100vh - 8rem)"><div style="width:200px;display:flex;flex-direction:column;gap:.5rem" id="chat-list"><button class="btn btn-primary btn-sm w-full" id="btn-new-chat">+ New Chat</button></div><div style="flex:1;display:flex;flex-direction:column"><div id="chat-msgs" style="flex:1;overflow-y:auto;padding:.5rem"></div><form id="chat-form" style="display:flex;gap:.5rem;margin-top:1rem"><input class="inp" placeholder="Ask about shipments, inventory, routes..." id="chat-input" style="flex:1"><button class="btn btn-primary" type="submit">Send</button></form></div></div>`;
+  loadChats();
+}
+async function loadChats(){
+  try{
+    const d=await fetchAPI('/chat/conversations');
+    const list=document.getElementById('chat-list');
+    if(d.conversations.length){
+      d.conversations.forEach(c=>list.appendChild(h('button',{className:'btn btn-secondary btn-sm w-full',onclick:()=>loadMessages(c.id)},c.title||'Chat')));
+      loadMessages(d.conversations[0].id);
+    }else{
+      document.getElementById('chat-msgs').innerHTML='<div class="text-center muted" style="padding:3rem"><p style="font-size:1.1rem;margin-bottom:.5rem">Ask Lanework AI</p><p class="text-sm">Track shipments, check inventory, optimize routes — all in chat.</p></div>';
+    }
+    document.getElementById('btn-new-chat').addEventListener('click',async()=>{const d=await fetchAPI('/chat/conversations',{method:'POST',body:JSON.stringify({title:'New chat'})});loadChats()});
+    document.getElementById('chat-form').addEventListener('submit',async e=>{
+      e.preventDefault();
+      const inp=document.getElementById('chat-input');
+      const msg=inp.value.trim();
+      if(!msg)return;
+      inp.value='';inp.disabled=true;
+      const msgs=document.getElementById('chat-msgs');
+      msgs.appendChild(h('div',{style:'text-align:right;margin-bottom:.5rem'},h('div',{style:'display:inline-block;background:var(--lime10);border:1px solid var(--lime);border-radius:1rem;padding:.5rem 1rem;max-width:80%;font-size:.9rem'},msg)));
+      msgs.appendChild(h('div',{style:'margin-bottom:.5rem'},h('div',{style:'display:inline-block;background:var(--surface);border-radius:1rem;padding:.5rem 1rem;max-width:80%;font-size:.9rem',className:'pulse'},'Thinking...')));
+      msgs.scrollTop=msgs.scrollHeight;
+      try{
+        // use first conversation id
+        const cid=document.querySelector('#chat-list button:not(#btn-new-chat)');
+        if(!cid){inp.disabled=false;return}
+        const convId=cid.getAttribute('data-id')||(await fetchAPI('/chat/conversations')).conversations[0]?.id;
+        if(!convId){inp.disabled=false;return}
+        const d=await fetchAPI('/chat/conversations/'+convId+'/messages',{method:'POST',body:JSON.stringify({content:msg})});
+        msgs.removeChild(msgs.lastChild);
+        if(d.messages)d.messages.filter(m=>m.role==='assistant').forEach(m=>msgs.appendChild(h('div',{style:'margin-bottom:.5rem'},h('div',{style:'display:inline-block;background:var(--surface);border-radius:1rem;padding:.5rem 1rem;max-width:80%;font-size:.9rem'},m.content))));
+        msgs.scrollTop=msgs.scrollHeight;
+      }catch(err){msgs.removeChild(msgs.lastChild);msgs.appendChild(h('div',{className:'err'},err.message))}
+      inp.disabled=false;
+    });
+  }catch(err){}
+}
+async function loadMessages(convId){
+  try{
+    const d=await fetchAPI('/chat/conversations/'+convId+'/messages');
+    const msgs=document.getElementById('chat-msgs');
+    msgs.innerHTML='';
+    (d.messages||[]).forEach(m=>{
+      msgs.appendChild(h('div',{style:'text-align:'+(m.role==='user'?'right':'left')+';margin-bottom:.5rem'},
+        h('div',{style:`display:inline-block;border-radius:1rem;padding:.5rem 1rem;max-width:80%;font-size:.9rem;${m.role==='user'?'background:var(--lime10);border:1px solid var(--lime)':'background:var(--surface)'}`},m.content)
+      ));
+    });
+    msgs.scrollTop=msgs.scrollHeight;
+  }catch(err){}
+}
+
+// ======================== SETTINGS ========================
+function renderSettings(main){
+  main.innerHTML=`<h1>Settings</h1><p class="subtitle">Manage your profile</p><div class="card card-pad" style="max-width:500px">
+    <form id="settings-form"><div class="form-group"><label>Name</label><input class="inp" name="name" value="${USER?.name||''}"></div>
+    <div class="form-group"><label>Email</label><input class="inp" disabled value="${USER?.email||''}" style="opacity:.5"></div>
+    <button class="btn btn-primary mt4" type="submit">Save</button><span id="settings-ok" class="success hidden" style="margin-left:1rem">Saved!</span></form></div>`;
+  document.getElementById('settings-form').addEventListener('submit',async e=>{
+    e.preventDefault();
+    await fetchAPI('/auth/profile',{method:'PUT',body:JSON.stringify({name:new FormData(e.target).get('name')})});
+    document.getElementById('settings-ok').classList.remove('hidden');
+    setTimeout(()=>document.getElementById('settings-ok').classList.add('hidden'),2000);
+  });
+}
+
+function renderOrders(main){
+  main.innerHTML='<h1>Orders</h1><p class="subtitle">Coming soon — order management will be available in the next update.</p>';
+}
+
+// ======================== HELPERS ========================
+function statusBadge(s){
+  const colors={active:'badge-green',pending:'badge-yellow',in_transit:'badge-blue',in_progress:'badge-blue',delivered:'badge-green',completed:'badge-green',delayed:'badge-red',inactive:'badge-yellow',maintenance:'badge-yellow'};
+  return `<span class="badge ${colors[s]||'badge-yellow'}">${(s||'unknown').replace(/_/g,' ')}</span>`;
+}
+function timeAgo(d){
+  if(!d)return'';
+  const s=Math.floor((Date.now()-new Date(d).getTime())/1000);
+  if(s<60)return'just now';
+  if(s<3600)return Math.floor(s/60)+'m ago';
+  if(s<86400)return Math.floor(s/3600)+'h ago';
+  return Math.floor(s/86400)+'d ago';
+}
+
+// ======================== BOOT ========================
+(async function boot(){
+  if(TOKEN){
+    try{
+      const d=await fetchAPI('/auth/me');
+      USER=d.user;showApp();
+    }catch{TOKEN=null;localStorage.removeItem('lw_token');showAuth()}
+  }else{showAuth()}
+})();
+</script>
+</body>
+</html>

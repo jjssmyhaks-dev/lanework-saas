@@ -1,0 +1,11 @@
+node_modules/
+.next/
+dist/
+.env
+*.log
+.DS_Store
+.git/
+__pycache__/
+*.pyc
+.venv/
+.lovable/
